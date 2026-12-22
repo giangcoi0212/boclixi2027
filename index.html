@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bốc Lì Xì Đầu Xuân - Chúc Mừng Năm Mới</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;0,800;1,700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Ambient falling petals & celebration fireworks canvas -->
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+  <!-- Decorative lanterns -->
+  <div class="lantern lantern-left" aria-hidden="true">
+    <div class="lantern-string"></div>
+    <div class="lantern-body"><span>Tết</span></div>
+    <div class="lantern-tassel"></div>
+  </div>
+  <div class="lantern lantern-right" aria-hidden="true">
+    <div class="lantern-string"></div>
+    <div class="lantern-body"><span>Lộc</span></div>
+    <div class="lantern-tassel"></div>
+  </div>
+
+  <div class="app-container">
+    <header class="hero">
+      <div class="badge">✨ Chúc Mừng Năm Mới 2027 · Xuân Đinh Mùi ✨</div>
+      <h1>Bốc Lì Xì Đầu Xuân</h1>
+      <p class="subtitle">
+        Chọn một phong bao may mắn bên dưới để nhận lộc đầu năm và lời chúc bình an!
+      </p>
+    </header>
+
+    <!-- Envelope Grid -->
+    <main>
+      <div id="envelope-grid" class="envelope-grid" aria-live="polite"></div>
+    </main>
+
+    <footer class="footer">
+      <p>🧧 An Khang Thịnh Vượng · Vạn Sự Như Ý · Tấn Tài Tấn Lộc 🧧</p>
+    </footer>
+  </div>
+
+  <!-- Discreet Floating Menu Trigger & Hidden Toolbar Drawer -->
+  <button
+    id="btn-toggle-toolbar"
+    class="floating-menu-btn"
+    type="button"
+    title="Mở bảng điều khiển"
+    aria-label="Mở bảng điều khiển"
+    aria-expanded="false"
+  >
+    ⚙️
+  </button>
+
+  <section id="toolbar-drawer" class="toolbar toolbar-drawer hidden" aria-label="Điều khiển trò chơi">
+    <div class="toolbar-actions">
+      <button id="btn-shuffle" class="btn btn-gold" type="button" title="Xáo trộn các bao lì xì">
+        🔀 Xáo trộn
+      </button>
+      <button id="btn-reset" class="btn btn-outline" type="button" title="Đặt lại tất cả bao lì xì">
+        🔄 Chơi lại
+      </button>
+      <button id="btn-history" class="btn btn-outline" type="button" title="Xem lịch sử bốc lì xì">
+        📜 Lịch sử <span id="history-count" class="pill">0</span>
+      </button>
+      <button id="btn-settings" class="btn btn-outline" type="button" title="Cài đặt mệnh giá lì xì">
+        ⚙️ Cài đặt
+      </button>
+    </div>
+  </section>
+
+  <!-- Suspense Envelope Reveal Overlay -->
+  <div id="suspense-modal" class="modal hidden" role="status" aria-live="polite">
+    <div class="modal-backdrop"></div>
+    <div class="suspense-stage">
+      <div class="suspense-aura" aria-hidden="true"></div>
+      <div id="suspense-envelope" class="suspense-envelope">
+        <div class="suspense-seal"><span id="suspense-seal-text">Lộc</span></div>
+        <div class="suspense-label">Đang mở lộc xuân...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Result Modal -->
+  <div id="result-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="result-amount">
+    <div class="modal-backdrop"></div>
+    <div class="modal-card result-card">
+      <div class="result-glow" aria-hidden="true"></div>
+      <div class="result-badge" id="result-badge">🎉 CHÚC MỪNG 🎉</div>
+      <p class="result-player" id="result-player"></p>
+      <h2 id="result-amount" class="result-amount">500.000đ</h2>
+      <div class="result-divider"><span>✦</span></div>
+      <p id="result-wish" class="result-wish">
+        Chúc bạn năm mới vạn sự như ý, tiền vào như nước, sức khỏe dồi dào!
+      </p>
+      <div class="result-actions">
+        <button id="btn-close-result" class="btn btn-gold btn-lg" type="button">
+          🧧 Nhận lộc ngay
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Password Modal for Settings -->
+  <div id="password-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="password-title">
+    <div class="modal-backdrop"></div>
+    <div class="modal-card panel-card password-card">
+      <div class="panel-header">
+        <h2 id="password-title">🔒 Nhập mật khẩu Cài đặt</h2>
+        <button class="close-btn" data-close="password-modal" aria-label="Đóng">✕</button>
+      </div>
+      <form id="password-form" class="panel-body">
+        <div class="setting-row compact">
+          <label for="settings-password-input">Mật khẩu quản trị</label>
+          <input
+            type="password"
+            id="settings-password-input"
+            placeholder="Nhập mật khẩu..."
+            autocomplete="off"
+          />
+          <span id="password-error" class="password-error hidden">Mật khẩu không đúng, vui lòng thử lại!</span>
+        </div>
+        <div class="password-actions">
+          <button type="button" class="btn btn-outline" data-close="password-modal">Hủy</button>
+          <button type="submit" class="btn btn-gold">🔓 Mở Cài đặt</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-backdrop"></div>
+    <div class="modal-card panel-card">
+      <div class="panel-header">
+        <h2 id="settings-title">⚙️ Cài đặt Lì Xì</h2>
+        <button class="close-btn" data-close="settings-modal" aria-label="Đóng">✕</button>
+      </div>
+
+      <div class="panel-body">
+        <div class="setting-row">
+          <label for="setting-mode">Chế độ bốc</label>
+          <select id="setting-mode">
+            <option value="multi">Bốc nhiều lượt (dành cho nhóm / tiệc)</option>
+            <option value="single">Chỉ bốc 1 bao duy nhất</option>
+          </select>
+        </div>
+
+        <div class="music-settings-box">
+          <div class="setting-section-head">
+            <h3>🎵 Nhạc nền ngày Tết</h3>
+          </div>
+          <div class="setting-row compact">
+            <label for="setting-music-track">Nguồn nhạc xuân</label>
+            <select id="setting-music-track">
+              <option value="youtube">YouTube: Long Phụng Sum Vầy (Mặc định)</option>
+              <option value="long-phung-sum-vay">Hòa tấu: Long Phụng Sum Vầy (Offline)</option>
+              <option value="xuan-ron-rang">Hòa tấu: Xuân Rộn Ràng (Offline)</option>
+              <option value="khuc-giao-mua">Hòa tấu: Khúc Giao Mùa (Offline)</option>
+              <option value="custom">Nhạc từ máy tính của bạn (.mp3 / .wav)</option>
+            </select>
+          </div>
+          <div class="setting-row compact" id="youtube-url-row">
+            <label for="setting-youtube-url">Link YouTube nhạc xuân</label>
+            <input
+              type="url"
+              id="setting-youtube-url"
+              placeholder="https://www.youtube.com/watch?v=uZrgNnSWN5s"
+              value="https://www.youtube.com/watch?v=uZrgNnSWN5s"
+            />
+          </div>
+          <div class="setting-row compact">
+            <label for="setting-music-volume">Âm lượng nhạc nền: <span id="music-volume-label">50%</span></label>
+            <input type="range" id="setting-music-volume" min="0" max="100" value="50" />
+          </div>
+          <div class="setting-row compact" id="custom-music-row">
+            <label for="custom-music-file">Chọn file nhạc Tết từ máy (tuỳ chọn)</label>
+            <input type="file" id="custom-music-file" accept="audio/*" />
+            <span id="custom-music-name" class="hint-inline">Chưa chọn file nào</span>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <label for="setting-new-password">🔒 Đổi mật khẩu Cài đặt (để trống nếu giữ nguyên)</label>
+          <input
+            type="password"
+            id="setting-new-password"
+            placeholder="Nhập mật khẩu mới..."
+            autocomplete="new-password"
+          />
+        </div>
+
+        <div class="setting-section-head">
+          <h3>Danh sách mệnh giá / phần thưởng</h3>
+          <button id="btn-add-prize" class="btn btn-sm btn-gold" type="button">+ Thêm mệnh giá</button>
+        </div>
+        <p class="hint">
+          Nhập số tiền (VD: 50000) hoặc phần thưởng tự do (VD: 1 ly trà sữa) cùng số lượng bao.
+        </p>
+
+        <div id="prize-list" class="prize-list"></div>
+
+        <div class="prize-summary">
+          <span>Tổng số bao: <strong id="total-envelopes-preview">0</strong></span>
+          <span>Tổng giá trị tiền: <strong id="total-money-preview">0đ</strong></span>
+        </div>
+      </div>
+
+      <div class="panel-footer">
+        <button id="btn-reset-default" class="btn btn-outline" type="button">Mặc định</button>
+        <button id="btn-save-settings" class="btn btn-gold" type="button">Lưu & Áp dụng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- History Modal -->
+  <div id="history-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="history-title">
+    <div class="modal-backdrop"></div>
+    <div class="modal-card panel-card">
+      <div class="panel-header">
+        <h2 id="history-title">📜 Lịch sử bốc lì xì</h2>
+        <button class="close-btn" data-close="history-modal" aria-label="Đóng">✕</button>
+      </div>
+
+      <div class="panel-body">
+        <div class="history-summary">
+          <div>Đã bốc: <strong id="history-total-count">0</strong> bao</div>
+          <div>Tổng lộc: <strong id="history-total-amount">0đ</strong></div>
+        </div>
+        <div id="history-list" class="history-list">
+          <p class="empty-state">Chưa có ai bốc lì xì. Hãy chọn một bao nhé!</p>
+        </div>
+      </div>
+
+      <div class="panel-footer">
+        <button id="btn-clear-history" class="btn btn-outline" type="button">🗑️ Xóa lịch sử</button>
+        <button id="btn-copy-history" class="btn btn-gold" type="button">📋 Sao chép kết quả</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="yt-mini-player" class="yt-mini-player hidden" aria-label="Trình phát nhạc YouTube">
+    <div class="yt-mini-header">
+      <span class="yt-mini-title">🎵 Long Phụng Sum Vầy (YouTube)</span>
+      <div class="yt-mini-controls">
+        <button id="btn-yt-minimize" class="yt-mini-btn" type="button" title="Thu gọn / Mở rộng">▾</button>
+        <button id="btn-yt-close" class="yt-mini-btn" type="button" title="Tắt nhạc YouTube">✕</button>
+      </div>
+    </div>
+    <div id="yt-iframe-wrap" class="yt-iframe-wrap"></div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
