@@ -2,7 +2,7 @@
   'use strict';
 
   const STORAGE_KEYS = {
-    SETTINGS: 'lixi_tet_settings_v3',
+    SETTINGS: 'lixi_tet_settings_v4',
     HISTORY: 'lixi_tet_history_v1',
   };
 
@@ -15,12 +15,10 @@
     youtubeUrl: DEFAULT_YOUTUBE_URL,
     musicVolume: 55,
     prizes: [
-      { value: '500000', qty: 1 },
-      { value: '200000', qty: 1 },
-      { value: '100000', qty: 2 },
+      { value: '100000', qty: 1 },
       { value: '50000', qty: 2 },
-      { value: '20000', qty: 1 },
-      { value: '10000', qty: 1 },
+      { value: '20000', qty: 2 },
+      { value: '10000', qty: 19 },
     ],
   };
 
