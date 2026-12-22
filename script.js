@@ -87,6 +87,7 @@
   const musicVolumeLabelEl = document.getElementById('music-volume-label');
   const customMusicFileEl = document.getElementById('custom-music-file');
   const customMusicNameEl = document.getElementById('custom-music-name');
+  const btnSettingsToggleMusic = document.getElementById('btn-settings-toggle-music');
 
   // YouTube Mini Player DOM
   const ytMiniPlayerEl = document.getElementById('yt-mini-player');
@@ -353,12 +354,25 @@
   // YouTube direct iframe postMessage helper
   let ytAutoplayUnlockBound = false;
 
+  function initYouTubeHandshake() {
+    const iframe = document.getElementById('yt-player-iframe');
+    if (!iframe || !iframe.contentWindow) return;
+    try {
+      iframe.contentWindow.postMessage(
+        JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }),
+        '*'
+      );
+    } catch (_) {
+      // ignore
+    }
+  }
+
   function sendYouTubeCommand(func, args = []) {
     const iframe = document.getElementById('yt-player-iframe');
     if (!iframe || !iframe.contentWindow) return;
     try {
       iframe.contentWindow.postMessage(
-        JSON.stringify({ event: 'command', func, args }),
+        JSON.stringify({ event: 'command', func, args, id: 1, channel: 'widget' }),
         '*'
       );
     } catch (_) {
@@ -408,7 +422,14 @@
       customAudioEl.volume = vol;
     }
     if (musicPlaying && (settings.musicTrack || 'youtube') === 'youtube') {
-      sendYouTubeCommand('setVolume', [Math.round(vol * 100)]);
+      const pct = Math.round(vol * 100);
+      initYouTubeHandshake();
+      if (pct <= 0) {
+        sendYouTubeCommand('mute');
+      } else {
+        sendYouTubeCommand('unMute');
+        sendYouTubeCommand('setVolume', [pct]);
+      }
     }
   }
 
@@ -524,13 +545,17 @@
   }
 
   function updateMusicButtonUI() {
-    if (!btnMusic) return;
-    if (musicPlaying) {
-      btnMusic.textContent = '🎶 Đang phát nhạc xuân';
-      btnMusic.classList.add('btn-music-playing');
-    } else {
-      btnMusic.textContent = '🎵 Nhạc xuân';
-      btnMusic.classList.remove('btn-music-playing');
+    if (btnMusic) {
+      if (musicPlaying) {
+        btnMusic.textContent = '🎶 Đang phát nhạc xuân';
+        btnMusic.classList.add('btn-music-playing');
+      } else {
+        btnMusic.textContent = '🎵 Nhạc xuân';
+        btnMusic.classList.remove('btn-music-playing');
+      }
+    }
+    if (btnSettingsToggleMusic) {
+      btnSettingsToggleMusic.textContent = musicPlaying ? '⏸️ Tắt nhạc' : '▶️ Bật nhạc';
     }
   }
 
@@ -629,9 +654,16 @@
         const iframe = document.getElementById('yt-player-iframe');
         if (iframe) {
           iframe.addEventListener('load', () => {
+            initYouTubeHandshake();
             setTimeout(() => {
-              sendYouTubeCommand('setVolume', [Math.round(getMusicVolume() * 100)]);
-              sendYouTubeCommand('unMute');
+              initYouTubeHandshake();
+              const pct = Math.round(getMusicVolume() * 100);
+              if (pct <= 0) {
+                sendYouTubeCommand('mute');
+              } else {
+                sendYouTubeCommand('unMute');
+                sendYouTubeCommand('setVolume', [pct]);
+              }
               sendYouTubeCommand('playVideo');
             }, 600);
           });
@@ -934,6 +966,7 @@
     customMusicNameEl.textContent = customAudioName
       ? `Đã chọn: ${customAudioName}`
       : 'Chưa chọn file nào';
+    updateMusicButtonUI();
 
     prizeListEl.innerHTML = '';
     settings.prizes.forEach((item) => addPrizeRow(item.value, item.qty));
@@ -1100,6 +1133,10 @@
     updateLiveMusicVolume();
   });
 
+  if (btnSettingsToggleMusic) {
+    btnSettingsToggleMusic.addEventListener('click', toggleMusic);
+  }
+
   customMusicFileEl.addEventListener('change', (e) => {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
@@ -1180,8 +1217,8 @@
     settings = draft;
     saveSettingsToStorage();
     updateLiveMusicVolume();
-    if (musicPlaying && (prevTrack !== settings.musicTrack || prevYtUrl !== settings.youtubeUrl)) {
-      startMusic();
+    if (prevTrack !== settings.musicTrack || prevYtUrl !== settings.youtubeUrl) {
+      startMusic(false);
     }
     closeModal(settingsModal);
     buildEnvelopes();
