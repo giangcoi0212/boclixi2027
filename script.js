@@ -537,6 +537,8 @@
   function isMobileDevice() {
     return (
       /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
+      'ontouchstart' in window ||
+      (navigator.maxTouchPoints && navigator.maxTouchPoints > 0) ||
       (window.matchMedia && window.matchMedia('(pointer: coarse)').matches)
     );
   }
