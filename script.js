@@ -619,12 +619,6 @@
     const trackKey = settings.musicTrack || 'youtube';
 
     if (trackKey === 'youtube') {
-      // Trên điện thoại (iOS/Android/Zalo), không phát YouTube ẩn và tắt luôn bản hòa tấu
-      if (isMobileDevice()) {
-        updateMusicButtonUI();
-        return;
-      }
-
       const yt = parseYouTubeEmbedUrl(settings.youtubeUrl || DEFAULT_YOUTUBE_URL, isAutoStart);
       if (window.location.protocol === 'file:') {
         ytIframeWrapEl.innerHTML = `
@@ -1399,12 +1393,8 @@
   animateFX();
   buildEnvelopes();
 
-  // Tự động phát nhạc YouTube khi mở bằng máy tính (HTTP/HTTPS)
-  if (
-    window.location.protocol !== 'file:' &&
-    (settings.musicTrack || 'youtube') === 'youtube' &&
-    !isMobileDevice()
-  ) {
+  // Tự động phát nhạc YouTube khi mở qua HTTP/HTTPS (cả máy tính và điện thoại, chế độ playsinline)
+  if (window.location.protocol !== 'file:' && (settings.musicTrack || 'youtube') === 'youtube') {
     startMusic(true);
   }
 })();

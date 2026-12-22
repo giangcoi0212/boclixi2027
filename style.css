@@ -1118,12 +1118,16 @@ body::before {
 }
 
 .yt-mini-player.stealth {
-  left: -9999px;
-  right: auto;
+  left: auto;
+  right: 0;
   bottom: 0;
-  width: 320px;
-  opacity: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0.01;
+  border: 0;
+  box-shadow: none;
   pointer-events: none;
+  overflow: hidden;
 }
 
 .yt-mini-header {
