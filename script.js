@@ -560,12 +560,11 @@
   }
 
   function isMobileDevice() {
-    return (
-      /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
-      'ontouchstart' in window ||
-      (navigator.maxTouchPoints && navigator.maxTouchPoints > 0) ||
-      (window.matchMedia && window.matchMedia('(pointer: coarse)').matches)
-    );
+    const ua = navigator.userAgent || '';
+    if (/Android|iPhone|iPad|iPod|Mobile/i.test(ua)) return true;
+    // iPadOS báo Macintosh kèm màn hình cảm ứng đa điểm
+    if (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1) return true;
+    return false;
   }
 
   function parseYouTubeEmbedUrl(rawUrl, startMuted = false) {
