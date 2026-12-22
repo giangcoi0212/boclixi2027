@@ -534,6 +534,13 @@
     }
   }
 
+  function isMobileDevice() {
+    return (
+      /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
+      (window.matchMedia && window.matchMedia('(pointer: coarse)').matches)
+    );
+  }
+
   function parseYouTubeEmbedUrl(rawUrl, startMuted = false) {
     const fallbackId = 'uZrgNnSWN5s';
     let videoId = fallbackId;
@@ -563,6 +570,7 @@
       playlist: videoId,
       enablejsapi: '1',
       playsinline: '1',
+      fs: '0',
       rel: '0',
     });
     if (window.location.protocol !== 'file:') {
@@ -585,6 +593,23 @@
     const trackKey = settings.musicTrack || 'youtube';
 
     if (trackKey === 'youtube') {
+      // Trên điện thoại (iOS/Android/Zalo), nhúng YouTube tự phát dễ bị nhảy sang app/toàn màn hình YouTube.
+      // Chuyển sang phát nhạc hòa tấu Long Phụng Sum Vầy tích hợp để không bao giờ bị văng khỏi trang!
+      if (isMobileDevice()) {
+        const ctx = getAudioContext();
+        if (ctx) {
+          ensureMusicMasterGain();
+          updateLiveMusicVolume();
+          musicPlaying = true;
+          musicStepIdx = 0;
+          nextNoteTime = ctx.currentTime + 0.05;
+          musicTimerId = setInterval(runMusicScheduler, 80);
+          runMusicScheduler();
+          updateMusicButtonUI();
+        }
+        return;
+      }
+
       const yt = parseYouTubeEmbedUrl(settings.youtubeUrl || DEFAULT_YOUTUBE_URL, isAutoStart);
       if (window.location.protocol === 'file:') {
         ytIframeWrapEl.innerHTML = `
@@ -598,7 +623,7 @@
           </div>
         `;
       } else {
-        ytIframeWrapEl.innerHTML = `<iframe id="yt-player-iframe" src="${escapeAttr(yt.embedUrl)}" title="Nhạc Xuân YouTube" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+        ytIframeWrapEl.innerHTML = `<iframe id="yt-player-iframe" src="${escapeAttr(yt.embedUrl)}" title="Nhạc Xuân YouTube" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
         const iframe = document.getElementById('yt-player-iframe');
         if (iframe) {
           iframe.addEventListener('load', () => {
@@ -1347,8 +1372,18 @@
   animateFX();
   buildEnvelopes();
 
-  // Tự động phát nhạc YouTube ngay khi mở trang qua http://localhost:8080
+  // Tự động phát nhạc khi mở trang qua HTTP/HTTPS
   if (window.location.protocol !== 'file:' && (settings.musicTrack || 'youtube') === 'youtube') {
-    startMusic(true);
+    if (isMobileDevice()) {
+      // Trên điện thoại: đợi lần chạm đầu tiên rồi phát nhạc hòa tấu Long Phụng Sum Vầy (không bao giờ nhảy sang YouTube)
+      const startMobileMusic = () => {
+        if (!musicPlaying) {
+          startMusic(true);
+        }
+      };
+      document.addEventListener('pointerdown', startMobileMusic, { once: true });
+    } else {
+      startMusic(true);
+    }
   }
 })();
