@@ -619,20 +619,9 @@
     const trackKey = settings.musicTrack || 'youtube';
 
     if (trackKey === 'youtube') {
-      // Trên điện thoại (iOS/Android/Zalo), nhúng YouTube tự phát dễ bị nhảy sang app/toàn màn hình YouTube.
-      // Chuyển sang phát nhạc hòa tấu Long Phụng Sum Vầy tích hợp để không bao giờ bị văng khỏi trang!
+      // Trên điện thoại (iOS/Android/Zalo), không phát YouTube ẩn và tắt luôn bản hòa tấu
       if (isMobileDevice()) {
-        const ctx = getAudioContext();
-        if (ctx) {
-          ensureMusicMasterGain();
-          updateLiveMusicVolume();
-          musicPlaying = true;
-          musicStepIdx = 0;
-          nextNoteTime = ctx.currentTime + 0.05;
-          musicTimerId = setInterval(runMusicScheduler, 80);
-          runMusicScheduler();
-          updateMusicButtonUI();
-        }
+        updateMusicButtonUI();
         return;
       }
 
@@ -1410,18 +1399,12 @@
   animateFX();
   buildEnvelopes();
 
-  // Tự động phát nhạc khi mở trang qua HTTP/HTTPS
-  if (window.location.protocol !== 'file:' && (settings.musicTrack || 'youtube') === 'youtube') {
-    if (isMobileDevice()) {
-      // Trên điện thoại: đợi lần chạm đầu tiên rồi phát nhạc hòa tấu Long Phụng Sum Vầy (không bao giờ nhảy sang YouTube)
-      const startMobileMusic = () => {
-        if (!musicPlaying) {
-          startMusic(true);
-        }
-      };
-      document.addEventListener('pointerdown', startMobileMusic, { once: true });
-    } else {
-      startMusic(true);
-    }
+  // Tự động phát nhạc YouTube khi mở bằng máy tính (HTTP/HTTPS)
+  if (
+    window.location.protocol !== 'file:' &&
+    (settings.musicTrack || 'youtube') === 'youtube' &&
+    !isMobileDevice()
+  ) {
+    startMusic(true);
   }
 })();
